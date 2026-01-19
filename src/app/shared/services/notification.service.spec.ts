@@ -1,4 +1,5 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { NotificationService } from './notification.service';
 
 describe('NotificationService', () => {
@@ -6,7 +7,7 @@ describe('NotificationService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [NotificationService],
+      providers: [provideZonelessChangeDetection(), NotificationService],
     });
     service = TestBed.inject(NotificationService);
   });
@@ -62,11 +63,11 @@ describe('NotificationService', () => {
     expect(service.toasts().length).toBe(0);
   });
 
-  it('should auto-dismiss toast after duration', fakeAsync(() => {
-    service.show('success', 'Test', 1000);
+  it('should auto-dismiss toast after duration', async () => {
+    service.show('success', 'Test', 100);
     expect(service.toasts().length).toBe(1);
 
-    tick(1000);
+    await new Promise((resolve) => setTimeout(resolve, 150));
     expect(service.toasts().length).toBe(0);
-  }));
+  });
 });

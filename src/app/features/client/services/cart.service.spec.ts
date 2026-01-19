@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { CartService } from './cart.service';
 import { Product } from '../../../core/models';
 
@@ -21,7 +22,7 @@ describe('CartService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [CartService],
+      providers: [provideZonelessChangeDetection(), CartService],
     });
     service = TestBed.inject(CartService);
   });

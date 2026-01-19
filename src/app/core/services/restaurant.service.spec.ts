@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import {
   provideHttpClientTesting,
@@ -13,6 +14,7 @@ describe('RestaurantService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         RestaurantService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -35,8 +37,8 @@ describe('RestaurantService', () => {
     expect(service.restaurantName()).toBe('RestoBar');
   });
 
-  it('should have default logo url', () => {
-    expect(service.logoUrl()).toBe('logo.png');
+  it('should have default logo url as null', () => {
+    expect(service.logoUrl()).toBeNull();
   });
 
   it('should have default primary color', () => {

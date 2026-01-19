@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ConfirmModalComponent } from './confirm-modal';
 
 describe('ConfirmModalComponent', () => {
@@ -8,6 +9,7 @@ describe('ConfirmModalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ConfirmModalComponent],
+      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmModalComponent);
@@ -25,8 +27,8 @@ describe('ConfirmModalComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should emit cancel on onCancel', () => {
-    const spy = spyOn(component.cancel, 'emit');
+  it('should emit cancelled on onCancel', () => {
+    const spy = spyOn(component.cancelled, 'emit');
     component.onCancel();
     expect(spy).toHaveBeenCalled();
   });

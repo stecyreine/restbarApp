@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { PwaService } from './pwa.service';
 
@@ -10,7 +11,11 @@ describe('PwaService', () => {
     documentMock = document;
 
     TestBed.configureTestingModule({
-      providers: [PwaService, { provide: DOCUMENT, useValue: documentMock }],
+      providers: [
+        provideZonelessChangeDetection(),
+        PwaService,
+        { provide: DOCUMENT, useValue: documentMock },
+      ],
     });
 
     service = TestBed.inject(PwaService);
