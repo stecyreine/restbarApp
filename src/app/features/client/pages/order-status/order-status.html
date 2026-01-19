@@ -1,0 +1,90 @@
+<app-client-layout [tableId]="tableId()">
+  <div class="order-status-page">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Chargement...</p>
+      </div>
+    } @else if (order()) {
+      <header class="page-header">
+        <h1 class="page-title">Suivi de commande</h1>
+        <p class="order-number">Table {{ order()!.tableNumber }}</p>
+      </header>
+
+      @if (order()!.status === "cancelled") {
+        <div class="cancelled-card">
+          <div class="cancelled-icon">❌</div>
+          <h2>Commande annulée</h2>
+          <p>Cette commande a été annulée.</p>
+          <button type="button" class="btn btn-primary" (click)="goToMenu()">
+            Retour au menu
+          </button>
+        </div>
+      } @else {
+        <!-- Status Timeline -->
+        <div class="status-timeline">
+          @for (step of statusSteps; track step.status; let i = $index) {
+            <div
+              class="timeline-step"
+              [class.active]="isStepActive(i)"
+              [class.current]="isStepCurrent(i)"
+            >
+              <div class="step-indicator">
+                <span class="step-icon">{{ step.icon }}</span>
+              </div>
+              <span class="step-label">{{ step.label }}</span>
+            </div>
+            @if (i < statusSteps.length - 1) {
+              <div
+                class="timeline-connector"
+                [class.active]="isStepActive(i + 1)"
+              ></div>
+            }
+          }
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-message">
+          <p>{{ getStatusMessage() }}</p>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3>Récapitulatif</h3>
+          <div class="items-list">
+            @for (item of order()!.items; track item.id) {
+              <div class="item-row">
+                <span class="item-qty">{{ item.quantity }}x</span>
+                <span class="item-name">{{ item.productName }}</span>
+              </div>
+            }
+          </div>
+          <div class="order-time">
+            <span>Commandé à</span>
+            <span>{{ order()!.createdAt | date: "HH:mm" }}</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          @if (order()!.status === "served") {
+            <button
+              type="button"
+              class="btn btn-primary btn-block"
+              (click)="goToBill()"
+            >
+              Voir l'addition
+            </button>
+          }
+          <button
+            type="button"
+            class="btn btn-secondary btn-block"
+            (click)="goToMenu()"
+          >
+            Retour au menu
+          </button>
+        </div>
+      }
+    }
+  </div>
+</app-client-layout>

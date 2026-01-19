@@ -1,0 +1,98 @@
+@if (isOpen()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="onBackdropClick($event)" (keydown.escape)="onClose()">
+    <div
+      class="modal-box"
+      role="document"
+      [attr.aria-label]="modalTitle"
+    >
+      <div class="modal-header">
+        <h2 class="modal-title">{{ modalTitle }}</h2>
+        <button
+          type="button"
+          class="modal-close"
+          (click)="onClose()"
+          aria-label="Fermer"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="tableForm" (ngSubmit)="onSubmit()" class="modal-body">
+        <div class="form-group">
+          <label for="table-number" class="form-label">Numéro de table *</label>
+          <input
+            id="table-number"
+            type="number"
+            formControlName="number"
+            class="form-input"
+            min="1"
+          />
+          @if (
+            tableForm.controls.number.touched &&
+            tableForm.controls.number.errors
+          ) {
+            <span class="form-error">Le numéro est requis (minimum 1)</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="table-name" class="form-label">Nom (optionnel)</label>
+          <input
+            id="table-name"
+            type="text"
+            formControlName="name"
+            class="form-input"
+            placeholder="ex: Terrasse 1, Bar..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="table-capacity" class="form-label">Capacité *</label>
+          <input
+            id="table-capacity"
+            type="number"
+            formControlName="capacity"
+            class="form-input"
+            min="1"
+            max="20"
+          />
+          @if (
+            tableForm.controls.capacity.touched &&
+            tableForm.controls.capacity.errors
+          ) {
+            <span class="form-error">Capacité requise (1-20 places)</span>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="onClose()"
+            [disabled]="isSubmitting()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              <span>Enregistrement...</span>
+            } @else {
+              <span>{{ isEditMode ? "Modifier" : "Ajouter" }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

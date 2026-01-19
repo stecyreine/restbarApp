@@ -1,0 +1,24 @@
+<a [routerLink]="['/waiter/orders', order().id]" class="order-card">
+  <div class="order-header">
+    <span class="table-number">Table {{ order().tableNumber }}</span>
+    <span class="order-status" [class]="getStatusClass(order().status)">
+      {{ getStatusLabel(order().status) }}
+    </span>
+  </div>
+
+  <div class="order-info">
+    <span class="order-items">{{ order().itemsCount }} article(s)</span>
+    <span class="order-time">{{ order().createdAt | date: "HH:mm" }}</span>
+  </div>
+
+  <div class="order-footer">
+    <span class="order-total">{{ order().total | number: "1.2-2" }} €</span>
+    <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fill-rule="evenodd"
+        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+        clip-rule="evenodd"
+      />
+    </svg>
+  </div>
+</a>

@@ -1,0 +1,292 @@
+<app-admin-layout>
+  <div class="stocks-page">
+    <header class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">Gestion des stocks</h1>
+        <p class="page-subtitle">{{ stocks().length }} stock(s) configuré(s)</p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon-svg">
+          <path
+            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+          />
+        </svg>
+        <span>Ajouter un stock</span>
+      </button>
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement des stocks...</p>
+      </div>
+    } @else if (stocks().length === 0) {
+      <div class="empty-state">
+        <svg
+          class="empty-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+          />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
+        <h2>Aucun stock configuré</h2>
+        <p>Créez votre premier stock (cuisine, bar, etc.)</p>
+      </div>
+    } @else {
+      <div class="stocks-grid">
+        @for (stock of stocks(); track stock.id) {
+          <div class="stock-card">
+            <div class="stock-icon" [class]="getTypeIcon(stock.type)">
+              @switch (stock.type) {
+                @case ("kitchen") {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"
+                    />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                  </svg>
+                }
+                @case ("bar") {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M8 2h8l-1 3H9L8 2z" />
+                    <path d="M5 5h14l-7 9v6h-1v-6L5 5z" />
+                    <path d="M7 21h10" />
+                  </svg>
+                }
+                @default {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                    />
+                  </svg>
+                }
+              }
+            </div>
+
+            <div class="stock-content">
+              <h3 class="stock-name">{{ stock.name }}</h3>
+              <span class="stock-type">{{ getTypeLabel(stock.type) }}</span>
+
+              <div class="stock-meta">
+                <span class="meta-item">
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 8.414l-2.707 2.707a1 1 0 01-1.414-1.414L9 9.586V5a1 1 0 112 0v5.414z"
+                    />
+                  </svg>
+                  {{ stock.productsCount }} produits
+                </span>
+                @if (stock.managerName) {
+                  <span class="meta-item">
+                    <svg viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                    {{ stock.managerName }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="stock-actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                aria-label="Modifier le stock"
+                title="Modifier"
+                (click)="openEditModal(stock)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-danger"
+                aria-label="Supprimer le stock"
+                title="Supprimer"
+                (click)="confirmDelete(stock)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-admin-layout>
+
+<!-- Stock Form Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeModal()" (keydown.escape)="closeModal()">
+    <div class="modal-box" role="document">
+      <div class="modal-header">
+        <h3>{{ modalTitle }}</h3>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeModal()"
+          aria-label="Fermer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="stockForm" (ngSubmit)="saveStock()">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="name" class="form-label">Nom du stock *</label>
+            <input
+              type="text"
+              id="name"
+              formControlName="name"
+              class="form-input"
+              placeholder="ex: Cuisine principale"
+              [class.invalid]="
+                stockForm.get('name')?.touched && stockForm.get('name')?.invalid
+              "
+            />
+            @if (
+              stockForm.get("name")?.touched &&
+              stockForm.get("name")?.hasError("required")
+            ) {
+              <span class="form-error">Le nom est requis</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="type" class="form-label">Type de stock *</label>
+            <select id="type" formControlName="type" class="form-input">
+              <option value="kitchen">Cuisine</option>
+              <option value="bar">Bar</option>
+              <option value="other">Autre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="managerId" class="form-label"
+              >Responsable du stock</label
+            >
+            <select
+              id="managerId"
+              formControlName="managerId"
+              class="form-input"
+            >
+              <option value="">-- Aucun responsable --</option>
+              @for (manager of stockManagers(); track manager.id) {
+                <option [value]="manager.id">
+                  {{ manager.firstName }} {{ manager.lastName }}
+                </option>
+              }
+            </select>
+            <span class="form-hint"
+              >Seuls les membres du personnel avec le rôle "Responsable stock"
+              sont affichés</span
+            >
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeModal()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting() || stockForm.invalid"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              <span>Enregistrement...</span>
+            } @else {
+              <span>{{ editingStock() ? "Modifier" : "Ajouter" }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="cancelDelete()" (keydown.escape)="cancelDelete()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer le stock ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment supprimer le stock "{{ stockToDelete()?.name }}" ?
+        Cette action est irréversible et supprimera également tous les produits
+        associés.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelDelete()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="deleteStock()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

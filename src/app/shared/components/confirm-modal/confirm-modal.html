@@ -1,0 +1,31 @@
+@if (isOpen()) {
+  <div
+    class="modal-overlay"
+    (click)="onBackdropClick($event)"
+    (keydown.escape)="onCancel()"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="'modal-title'"
+  >
+    <div class="modal-content">
+      <h2 id="modal-title" class="modal-title">{{ title() }}</h2>
+      <p class="modal-message">{{ message() }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          {{ cancelText() }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="variant() === 'primary'"
+          [class.btn-danger]="variant() === 'danger'"
+          (click)="onConfirm()"
+        >
+          {{ confirmText() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

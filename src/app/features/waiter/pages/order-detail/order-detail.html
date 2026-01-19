@@ -1,0 +1,215 @@
+<app-waiter-layout>
+  <div class="order-detail-page">
+    <header class="page-header">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="goBack()">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        Retour
+      </button>
+      @if (canCancelOrder()) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm btn-danger"
+          (click)="openCancelOrderConfirm()"
+        >
+          Annuler la commande
+        </button>
+      }
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    } @else if (order()) {
+      <div class="order-content">
+        <div class="order-header-card">
+          <div class="order-main-info">
+            <h1 class="table-number">Table {{ order()!.tableNumber }}</h1>
+            <span class="order-status status-{{ order()!.status }}">
+              {{ getStatusLabel(order()!.status) }}
+            </span>
+          </div>
+          <p class="order-time">
+            Commande passée à {{ order()!.createdAt | date: "HH:mm" }}
+          </p>
+        </div>
+
+        <section class="items-section">
+          <h2 class="section-title">Articles</h2>
+          <div class="items-list">
+            @for (item of order()!.items; track item.id) {
+              <div
+                class="item-row"
+                [class.item-cancelled]="item.status === 'cancelled'"
+              >
+                <div class="item-info">
+                  <span class="item-quantity">{{ item.quantity }}x</span>
+                  <div class="item-details">
+                    <span class="item-name">{{ item.productName }}</span>
+                    <span class="item-status status-{{ item.status }}">{{
+                      getItemStatusLabel(item.status)
+                    }}</span>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <span class="item-price"
+                    >{{
+                      item.productPrice * item.quantity | number: "1.2-2"
+                    }}
+                    €</span
+                  >
+                  @if (canCancelItem(item)) {
+                    <button
+                      type="button"
+                      class="btn-icon btn-danger-ghost"
+                      title="Supprimer l'article"
+                      (click)="openCancelItemConfirm(item)"
+                    >
+                      <svg viewBox="0 0 20 20" fill="currentColor">
+                        <path
+                          fill-rule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="total-section">
+          <div class="total-row">
+            <span>Sous-total</span>
+            <span>{{ order()!.subtotal | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row">
+            <span>TVA</span>
+            <span>{{ order()!.tax | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row total-final">
+            <span>Total</span>
+            <span>{{ order()!.total | number: "1.2-2" }} €</span>
+          </div>
+        </section>
+
+        <section class="actions-section">
+          @switch (order()!.status) {
+            @case ("ready") {
+              <button
+                type="button"
+                class="btn btn-primary btn-block"
+                (click)="updateStatus('served')"
+              >
+                Marquer comme servie
+              </button>
+            }
+            @case ("served") {
+              <button
+                type="button"
+                class="btn btn-primary btn-block"
+                (click)="goToPayment()"
+              >
+                Encaisser
+              </button>
+            }
+            @case ("cancelled") {
+              <div class="cancelled-notice">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span>Commande annulée</span>
+              </div>
+            }
+          }
+        </section>
+      </div>
+    }
+  </div>
+</app-waiter-layout>
+
+<!-- Cancel Order Confirmation Modal -->
+@if (showCancelOrderConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeCancelOrderConfirm()" (keydown.escape)="closeCancelOrderConfirm()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon warning">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Annuler la commande ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment annuler la commande de la table
+        {{ order()!.tableNumber }} ? Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeCancelOrderConfirm()"
+        >
+          Non, garder
+        </button>
+        <button type="button" class="btn btn-danger" (click)="cancelOrder()">
+          Oui, annuler
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Cancel Item Confirmation Modal -->
+@if (showCancelItemConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeCancelItemConfirm()" (keydown.escape)="closeCancelItemConfirm()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon warning">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer l'article ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment supprimer {{ itemToCancel()?.quantity }}x
+        {{ itemToCancel()?.productName }} ?
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeCancelItemConfirm()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="cancelItem()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

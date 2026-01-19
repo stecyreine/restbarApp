@@ -1,0 +1,39 @@
+<app-client-layout>
+  <div class="menu-page">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Chargement du menu...</p>
+      </div>
+    } @else {
+      <div class="categories-scroll">
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="category-btn"
+            [class.active]="activeCategory() === category.id"
+            (click)="selectCategory(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </div>
+
+      @if (filteredProducts.length === 0) {
+        <div class="empty-state">
+          <p>Aucun produit disponible</p>
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (product of filteredProducts; track product.id) {
+            <app-product-card
+              [product]="product"
+              [cartQuantity]="getCartQuantity(product.id)"
+              (addToCart)="addToCart(product)"
+            />
+          }
+        </div>
+      }
+    }
+  </div>
+</app-client-layout>

@@ -1,0 +1,28 @@
+<div class="login-page">
+  <div class="login-container">
+    <div class="login-header">
+      <img
+        ngSrc="logo.png"
+        alt="RestoBar Logo"
+        width="80"
+        height="80"
+        priority
+        class="login-logo"
+      />
+      <h1 class="login-title">RestoBar</h1>
+      <p class="login-subtitle">Connectez-vous à votre espace</p>
+    </div>
+
+    <app-login-form
+      [isLoading]="isLoading()"
+      [error]="error()"
+      (submitLogin)="onLogin($event)"
+    />
+
+    <div class="login-footer">
+      <p class="login-help">
+        Problème de connexion ? Contactez votre administrateur.
+      </p>
+    </div>
+  </div>
+</div>

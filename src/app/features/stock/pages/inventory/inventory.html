@@ -1,0 +1,189 @@
+<app-stock-layout>
+  <div class="inventory-page">
+    <header class="page-header">
+      <h1 class="page-title">Inventaire</h1>
+    </header>
+
+    @if (alerts().length > 0) {
+      <div class="alerts-section">
+        <h2 class="section-title">Alertes stock bas</h2>
+        <div class="alerts-list">
+          @for (alert of alerts(); track alert.stockItemId) {
+            <div class="alert-item">
+              <svg viewBox="0 0 20 20" fill="currentColor" class="alert-icon">
+                <path
+                  fill-rule="evenodd"
+                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <div class="alert-info">
+                <span class="alert-product">{{ alert.productName }}</span>
+                <span class="alert-qty"
+                  >{{ alert.currentQuantity }} /
+                  {{ alert.minQuantity }} min</span
+                >
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <section class="items-section">
+        <h2 class="section-title">Produits en stock</h2>
+        @if (items().length === 0) {
+          <div class="empty-state">
+            <p>Aucun produit en stock</p>
+          </div>
+        } @else {
+          <div class="items-list">
+            @for (item of items(); track item.id) {
+              <div class="item-row" [class.low-stock]="isLowStock(item)">
+                <div class="item-info">
+                  <span class="item-name">{{ item.productName }}</span>
+                  <span class="item-unit">{{ item.unit }}</span>
+                </div>
+                <div class="item-controls">
+                  <div class="qty-buttons">
+                    <button
+                      type="button"
+                      class="qty-btn"
+                      (click)="adjustQuantity(item, -1)"
+                      [disabled]="item.quantity === 0"
+                      aria-label="Diminuer"
+                    >
+                      −
+                    </button>
+                    <span class="qty-value">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      class="qty-btn"
+                      (click)="adjustQuantity(item, 1)"
+                      aria-label="Augmenter"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span class="qty-min">min: {{ item.minQuantity }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="restock-btn"
+                  (click)="openRestockModal(item)"
+                  title="Réapprovisionner"
+                >
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</app-stock-layout>
+
+<!-- Restock Modal -->
+@if (showRestockModal()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeRestockModal()" (keydown.escape)="closeRestockModal()">
+    <div class="modal-box" role="document">
+      <div class="modal-header">
+        <h2 class="modal-title">Réapprovisionner</h2>
+        <button type="button" class="modal-close" (click)="closeRestockModal()">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form
+        [formGroup]="restockForm"
+        (ngSubmit)="submitRestock()"
+        class="modal-body"
+      >
+        <div class="restock-product">
+          <span class="product-name">{{ selectedItem()?.productName }}</span>
+          <span class="product-current"
+            >Stock actuel : {{ selectedItem()?.quantity }}
+            {{ selectedItem()?.unit }}</span
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="restock-qty" class="form-label">Quantité à ajouter</label>
+          <div class="quantity-input-group">
+            <input
+              id="restock-qty"
+              type="number"
+              formControlName="quantity"
+              class="form-input"
+              min="1"
+            />
+            <span class="unit-label">{{ selectedItem()?.unit }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="restock-notes" class="form-label"
+            >Notes (optionnel)</label
+          >
+          <input
+            id="restock-notes"
+            type="text"
+            formControlName="notes"
+            class="form-input"
+            placeholder="Ex: Livraison fournisseur..."
+          />
+        </div>
+
+        <div class="new-total">
+          <span>Nouveau stock :</span>
+          <span class="total-value"
+            >{{
+              (selectedItem()?.quantity ?? 0) +
+                restockForm.controls.quantity.value
+            }}
+            {{ selectedItem()?.unit }}</span
+          >
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeRestockModal()"
+            [disabled]="isSubmitting()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting() || restockForm.invalid"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              Ajout en cours...
+            } @else {
+              Ajouter au stock
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

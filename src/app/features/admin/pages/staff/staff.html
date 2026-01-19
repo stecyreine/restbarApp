@@ -1,0 +1,180 @@
+<app-admin-layout>
+  <div class="staff-page">
+    <header class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">Gestion du personnel</h1>
+        <p class="page-subtitle">{{ staff().length }} membre(s) du personnel</p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon-svg">
+          <path
+            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+          />
+        </svg>
+        <span>Ajouter un membre</span>
+      </button>
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement du personnel...</p>
+      </div>
+    } @else if (staff().length === 0) {
+      <div class="empty-state">
+        <svg
+          class="empty-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <h2>Aucun personnel configuré</h2>
+        <p>Ajoutez votre premier membre du personnel</p>
+        <button type="button" class="btn btn-primary" (click)="openAddModal()">
+          Ajouter un membre
+        </button>
+      </div>
+    } @else {
+      <div class="staff-list">
+        @for (member of staff(); track member.id) {
+          <div class="staff-card" [class.inactive]="!member.isActive">
+            <div class="staff-avatar">
+              {{ member.firstName.charAt(0) }}{{ member.lastName.charAt(0) }}
+            </div>
+
+            <div class="staff-info">
+              <span class="staff-name"
+                >{{ member.firstName }} {{ member.lastName }}</span
+              >
+              <span class="staff-email">{{ member.email }}</span>
+            </div>
+
+            <span class="staff-role" [class]="getRoleClass(member.role)">
+              {{ getRoleLabel(member.role) }}
+            </span>
+
+            <div class="staff-status">
+              @if (member.isActive) {
+                <span class="status-badge status-active">Actif</span>
+              } @else {
+                <span class="status-badge status-inactive">Inactif</span>
+              }
+            </div>
+
+            <div class="staff-actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                aria-label="Modifier"
+                title="Modifier"
+                (click)="openEditModal(member)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                (click)="toggleStaffStatus(member.id, member.isActive)"
+                [attr.aria-label]="
+                  member.isActive ? 'Désactiver le compte' : 'Activer le compte'
+                "
+                [attr.title]="member.isActive ? 'Désactiver' : 'Activer'"
+              >
+                @if (member.isActive) {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                }
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-danger"
+                aria-label="Supprimer"
+                title="Supprimer"
+                (click)="confirmDelete(member)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-admin-layout>
+
+<!-- Staff Form Modal -->
+@if (showModal()) {
+  <app-staff-form-modal
+    [isOpen]="true"
+    [staff]="editingStaff()"
+    [isSubmitting]="isSubmitting()"
+    (closed)="closeModal()"
+    (save)="saveStaff($event)"
+  />
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="cancelDelete()" (keydown.escape)="cancelDelete()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer ce membre ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment supprimer {{ staffToDelete()?.firstName }}
+        {{ staffToDelete()?.lastName }} ? Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelDelete()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="deleteStaff()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,99 @@
+.product-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border-radius: 12px;
+  border: 1px solid var(--color-border-light);
+}
+
+.product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.product-name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.product-description {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.allergen-tag {
+  font-size: var(--text-xs);
+  padding: 0.125rem 0.375rem;
+  background: var(--color-warning-light);
+  color: var(--color-warning-dark);
+  border-radius: 4px;
+}
+
+.product-price {
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-top: 0.5rem;
+}
+
+.product-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  background: var(--color-background);
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--color-primary-light);
+  }
+
+  &.has-quantity {
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    width: auto;
+    padding: 0 0.75rem;
+
+    &:hover {
+      background: var(--color-primary-dark);
+    }
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.quantity {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}

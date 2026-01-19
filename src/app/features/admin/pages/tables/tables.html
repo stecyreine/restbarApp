@@ -1,0 +1,236 @@
+<app-admin-layout>
+  <div class="tables-page">
+    <header class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">Gestion des tables</h1>
+        <p class="page-subtitle">
+          {{ tables().length }} table(s) configurée(s)
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon-svg">
+          <path
+            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+          />
+        </svg>
+        <span>Ajouter une table</span>
+      </button>
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement des tables...</p>
+      </div>
+    } @else if (tables().length === 0) {
+      <div class="empty-state">
+        <svg
+          class="empty-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <h2>Aucune table configurée</h2>
+        <p>Ajoutez votre première table pour commencer</p>
+        <button type="button" class="btn btn-primary" (click)="openAddModal()">
+          Ajouter une table
+        </button>
+      </div>
+    } @else {
+      <div class="tables-grid">
+        @for (table of tables(); track table.id) {
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-number">Table {{ table.number }}</span>
+              <span class="table-status" [class]="getStatusClass(table.status)">
+                {{ getStatusLabel(table.status) }}
+              </span>
+            </div>
+
+            <div class="table-info">
+              @if (table.name) {
+                <span class="table-name">{{ table.name }}</span>
+              }
+              <span class="table-capacity">{{ table.capacity }} places</span>
+            </div>
+
+            <div class="table-actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                aria-label="Modifier la table"
+                title="Modifier"
+                (click)="openEditModal(table)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                aria-label="Voir le QR code"
+                title="QR Code"
+                (click)="openQRCodeModal(table)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 4a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm2 2V5h1v1H5zM3 13a1 1 0 011-1h3a1 1 0 011 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3zm2 2v-1h1v1H5zM13 3a1 1 0 00-1 1v3a1 1 0 001 1h3a1 1 0 001-1V4a1 1 0 00-1-1h-3zm1 2v1h1V5h-1z"
+                    clip-rule="evenodd"
+                  />
+                  <path
+                    d="M11 4a1 1 0 10-2 0v1a1 1 0 002 0V4zM10 7a1 1 0 011 1v1h2a1 1 0 110 2h-3a1 1 0 01-1-1V8a1 1 0 011-1zM16 9a1 1 0 100 2 1 1 0 000-2zM9 13a1 1 0 011-1h1a1 1 0 110 2v2a1 1 0 11-2 0v-3zM16 11a1 1 0 10-2 0v3a1 1 0 102 0v-3zM12 14a1 1 0 011-1h2a1 1 0 010 2h-2a1 1 0 01-1-1z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-danger"
+                aria-label="Supprimer la table"
+                title="Supprimer"
+                (click)="confirmDelete(table)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-admin-layout>
+
+<!-- Table Form Modal -->
+@if (showModal()) {
+  <app-table-form-modal
+    [isOpen]="true"
+    [table]="editingTable()"
+    [isSubmitting]="isSubmitting()"
+    (closed)="closeModal()"
+    (save)="saveTable($event)"
+  />
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="cancelDelete()" (keydown.escape)="cancelDelete()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer la table ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment supprimer la table {{ tableToDelete()?.number }}
+        @if (tableToDelete()?.name) {
+          ({{ tableToDelete()?.name }})
+        }
+        ? Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelDelete()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="deleteTable()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- QR Code Modal -->
+@if (showQRCodeModal()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeQRCodeModal()" (keydown.escape)="closeQRCodeModal()">
+    <div class="qr-modal" role="document">
+      <div class="qr-modal-header">
+        <h3>QR Code - Table {{ selectedTableForQR()?.number }}</h3>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeQRCodeModal()"
+          aria-label="Fermer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="qr-modal-body">
+        @if (selectedTableForQR()?.name) {
+          <p class="table-name-label">{{ selectedTableForQR()?.name }}</p>
+        }
+        <div class="qr-code-container">
+          <img
+            [src]="qrCodeDataUrl()"
+            alt="QR Code pour la table"
+            class="qr-code-image"
+          />
+        </div>
+        <p class="qr-hint">
+          Scannez ce code pour accéder au menu depuis la table
+        </p>
+      </div>
+
+      <div class="qr-modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="printQRCode()">
+          <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon-svg">
+            <path
+              fill-rule="evenodd"
+              d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Imprimer
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="downloadQRCode()"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon-svg">
+            <path
+              fill-rule="evenodd"
+              d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Télécharger
+        </button>
+      </div>
+    </div>
+  </div>
+}

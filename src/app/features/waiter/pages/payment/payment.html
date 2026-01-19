@@ -1,0 +1,189 @@
+<app-waiter-layout>
+  <div class="payment-page">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement...</p>
+      </div>
+    } @else if (paymentSuccess()) {
+      <div class="success-state">
+        <div class="success-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+        <h2>Paiement enregistré</h2>
+        <p class="success-amount">{{ order()!.total | number: "1.2-2" }} €</p>
+        @if (paymentForm.controls.tip.value > 0) {
+          <p class="success-tip">
+            + {{ paymentForm.controls.tip.value | number: "1.2-2" }} € de
+            pourboire
+          </p>
+        }
+        <button type="button" class="btn btn-primary" (click)="goToOrders()">
+          Retour aux commandes
+        </button>
+      </div>
+    } @else if (order()) {
+      <header class="page-header">
+        <button type="button" class="back-btn" (click)="goBack()">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Retour
+        </button>
+        <h1 class="page-title">Encaissement</h1>
+        <span class="table-badge">Table {{ order()!.tableNumber }}</span>
+      </header>
+
+      <div class="order-summary-card">
+        <h3>Récapitulatif</h3>
+        <div class="summary-items">
+          @for (item of order()!.items; track item.id) {
+            <div class="summary-item">
+              <span class="item-qty">{{ item.quantity }}x</span>
+              <span class="item-name">{{ item.productName }}</span>
+              <span class="item-price"
+                >{{
+                  item.productPrice * item.quantity | number: "1.2-2"
+                }}
+                €</span
+              >
+            </div>
+          }
+        </div>
+        <div class="summary-totals">
+          <div class="total-row">
+            <span>Sous-total</span>
+            <span>{{ order()!.subtotal | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row">
+            <span>TVA</span>
+            <span>{{ order()!.tax | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row total-final">
+            <span>Total</span>
+            <span>{{ order()!.total | number: "1.2-2" }} €</span>
+          </div>
+        </div>
+      </div>
+
+      <form
+        [formGroup]="paymentForm"
+        (ngSubmit)="processPayment()"
+        class="payment-form"
+      >
+        <div class="form-section">
+          <h3>Mode de paiement</h3>
+          <div class="payment-methods">
+            @for (method of paymentMethods; track method.value) {
+              <button
+                type="button"
+                class="method-btn"
+                [class.active]="
+                  paymentForm.controls.method.value === method.value
+                "
+                (click)="selectMethod(method.value)"
+              >
+                <span class="method-icon">{{ method.icon }}</span>
+                <span class="method-label">{{ method.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (paymentForm.controls.method.value === "cash") {
+          <div class="form-section">
+            <h3>Montant reçu</h3>
+            <div class="amount-input-group">
+              <input
+                type="number"
+                formControlName="amountReceived"
+                class="form-input amount-input"
+                min="0"
+                step="0.01"
+              />
+              <span class="currency">€</span>
+            </div>
+            @if (changeToGive() > 0) {
+              <div class="change-display">
+                <span>Rendu monnaie :</span>
+                <span class="change-amount"
+                  >{{ changeToGive() | number: "1.2-2" }} €</span
+                >
+              </div>
+            }
+          </div>
+        }
+
+        <div class="form-section">
+          <h3>Pourboire (optionnel)</h3>
+          <div class="tip-buttons">
+            <button
+              type="button"
+              class="tip-btn"
+              [class.active]="paymentForm.controls.tip.value === 0"
+              (click)="paymentForm.controls.tip.setValue(0)"
+            >
+              Pas de<br />pourboire
+            </button>
+            @for (amount of [2, 5, 10]; track amount) {
+              <button
+                type="button"
+                class="tip-btn"
+                [class.active]="paymentForm.controls.tip.value === amount"
+                (click)="paymentForm.controls.tip.setValue(amount)"
+              >
+                {{ amount }} €
+              </button>
+            }
+          </div>
+          <div class="amount-input-group tip-custom">
+            <span class="input-label">Autre montant :</span>
+            <input
+              type="number"
+              formControlName="tip"
+              class="form-input tip-input"
+              min="0"
+              step="0.5"
+            />
+            <span class="currency">€</span>
+          </div>
+        </div>
+
+        <div class="payment-total">
+          <span>Total à encaisser</span>
+          <span class="total-amount"
+            >{{
+              order()!.total + paymentForm.controls.tip.value | number: "1.2-2"
+            }}
+            €</span
+          >
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-block"
+          [disabled]="isProcessing()"
+        >
+          @if (isProcessing()) {
+            <span class="spinner"></span>
+            <span>Traitement...</span>
+          } @else {
+            <span>Valider le paiement</span>
+          }
+        </button>
+      </form>
+    }
+  </div>
+</app-waiter-layout>

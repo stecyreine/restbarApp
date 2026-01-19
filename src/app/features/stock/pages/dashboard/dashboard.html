@@ -1,0 +1,64 @@
+<app-stock-layout>
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <h1 class="page-title">Tableau de bord</h1>
+    </header>
+
+    @if (stats()) {
+      <div class="stats-grid">
+        <div class="stat-card stat-pending">
+          <span class="stat-value">{{ stats()!.pendingItemsCount }}</span>
+          <span class="stat-label">En attente</span>
+        </div>
+        <div class="stat-card stat-preparing">
+          <span class="stat-value">{{ stats()!.preparingItemsCount }}</span>
+          <span class="stat-label">En préparation</span>
+        </div>
+        <div class="stat-card stat-ready">
+          <span class="stat-value">{{ stats()!.readyItemsCount }}</span>
+          <span class="stat-label">Prêts</span>
+        </div>
+        <div class="stat-card stat-alert">
+          <span class="stat-value">{{ stats()!.lowStockAlertsCount }}</span>
+          <span class="stat-label">Alertes stock</span>
+        </div>
+      </div>
+    }
+
+    <section class="orders-section">
+      <h2 class="section-title">
+        <span class="status-dot"></span>
+        Commandes en attente
+      </h2>
+
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+        </div>
+      } @else if (pendingOrders().length === 0) {
+        <div class="empty-state">
+          <p>Aucune commande en attente</p>
+        </div>
+      } @else {
+        <div class="orders-list">
+          @for (order of pendingOrders(); track order.orderItemId) {
+            <div class="order-item">
+              <div class="order-info">
+                <span class="order-qty">{{ order.quantity }}x</span>
+                <span class="order-product">{{ order.productName }}</span>
+              </div>
+              <div class="order-meta">
+                <span class="order-table">Table {{ order.tableNumber }}</span>
+              </div>
+              <div class="order-actions">
+                <button type="button" class="btn btn-primary btn-sm">
+                  Préparer
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</app-stock-layout>

@@ -1,0 +1,145 @@
+@if (isOpen()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="onBackdropClick($event)" (keydown.escape)="onClose()">
+    <div
+      class="modal-box"
+      role="document"
+      [attr.aria-label]="modalTitle"
+    >
+      <div class="modal-header">
+        <h2 class="modal-title">{{ modalTitle }}</h2>
+        <button
+          type="button"
+          class="modal-close"
+          (click)="onClose()"
+          aria-label="Fermer"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="staffForm" (ngSubmit)="onSubmit()" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="staff-firstName" class="form-label">Prénom *</label>
+            <input
+              id="staff-firstName"
+              type="text"
+              formControlName="firstName"
+              class="form-input"
+              placeholder="Jean"
+            />
+            @if (
+              staffForm.controls.firstName.touched &&
+              staffForm.controls.firstName.errors
+            ) {
+              <span class="form-error">Prénom requis (min. 2 caractères)</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="staff-lastName" class="form-label">Nom *</label>
+            <input
+              id="staff-lastName"
+              type="text"
+              formControlName="lastName"
+              class="form-input"
+              placeholder="Dupont"
+            />
+            @if (
+              staffForm.controls.lastName.touched &&
+              staffForm.controls.lastName.errors
+            ) {
+              <span class="form-error">Nom requis (min. 2 caractères)</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="staff-email" class="form-label">Email *</label>
+          <input
+            id="staff-email"
+            type="email"
+            formControlName="email"
+            class="form-input"
+            placeholder="jean.dupont@restaurant.fr"
+          />
+          @if (
+            staffForm.controls.email.touched && staffForm.controls.email.errors
+          ) {
+            <span class="form-error">Email valide requis</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="staff-role" class="form-label">Rôle *</label>
+          <select
+            id="staff-role"
+            formControlName="role"
+            class="form-input form-select"
+          >
+            @for (role of roles; track role.value) {
+              <option [value]="role.value">{{ role.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="staff-password" class="form-label">
+            Mot de passe
+            @if (!isEditMode) {
+              *
+            }
+          </label>
+          <input
+            id="staff-password"
+            type="password"
+            formControlName="password"
+            class="form-input"
+            [placeholder]="
+              isEditMode
+                ? 'Laisser vide pour ne pas changer'
+                : 'Minimum 6 caractères'
+            "
+          />
+          @if (
+            staffForm.controls.password.touched &&
+            staffForm.controls.password.errors
+          ) {
+            <span class="form-error"
+              >Mot de passe requis (min. 6 caractères)</span
+            >
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="onClose()"
+            [disabled]="isSubmitting()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              <span>Enregistrement...</span>
+            } @else {
+              <span>{{ isEditMode ? "Modifier" : "Ajouter" }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

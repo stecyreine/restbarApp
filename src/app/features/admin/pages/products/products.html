@@ -1,0 +1,324 @@
+<app-admin-layout>
+  <div class="products-page">
+    <header class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">Gestion des produits</h1>
+        <p class="page-subtitle">{{ products().length }} produit(s)</p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
+          <path
+            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+          />
+        </svg>
+        Ajouter un produit
+      </button>
+    </header>
+
+    <!-- Category Filter -->
+    <div class="filter-bar">
+      <label for="category-filter" class="filter-label">Filtrer par catégorie :</label>
+      <select
+        id="category-filter"
+        class="filter-select"
+        [value]="filterCategory()"
+        (change)="filterCategory.set($any($event.target).value)"
+      >
+        <option value="all">Toutes les catégories</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Chargement des produits...</p>
+      </div>
+    } @else if (filteredProducts.length === 0) {
+      <div class="empty-state">
+        <svg
+          class="empty-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+          />
+        </svg>
+        <h2>Aucun produit</h2>
+        <p>Ajoutez votre premier produit</p>
+        <button type="button" class="btn btn-primary" (click)="openAddModal()">
+          Ajouter un produit
+        </button>
+      </div>
+    } @else {
+      <div class="products-grid">
+        @for (product of filteredProducts; track product.id) {
+          <div class="product-card" [class.unavailable]="!product.available">
+            <div class="product-header">
+              <div class="product-info">
+                <span class="product-name">{{ product.name }}</span>
+                <span class="product-category">{{
+                  getCategoryName(product.categoryId)
+                }}</span>
+              </div>
+              <span class="product-price"
+                >{{ product.price | number: "1.2-2" }} €</span
+              >
+            </div>
+
+            @if (product.description) {
+              <p class="product-description">{{ product.description }}</p>
+            }
+
+            <div class="product-meta">
+              @if (product.isPopular) {
+                <span class="badge badge-popular">Populaire</span>
+              }
+              @if (!product.available) {
+                <span class="badge badge-unavailable">Indisponible</span>
+              }
+              @if (product.preparationTime) {
+                <span class="prep-time">{{ product.preparationTime }} min</span>
+              }
+            </div>
+
+            <div class="product-actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                title="Modifier"
+                (click)="openEditModal(product)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                [title]="product.available ? 'Désactiver' : 'Activer'"
+                (click)="toggleAvailability(product)"
+              >
+                @if (product.available) {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                }
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-danger"
+                title="Supprimer"
+                (click)="confirmDelete(product)"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-admin-layout>
+
+<!-- Product Form Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="closeModal()" (keydown.escape)="closeModal()">
+    <div class="modal-box" role="document">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          {{ editingProduct() ? "Modifier le produit" : "Ajouter un produit" }}
+        </h2>
+        <button type="button" class="modal-close" (click)="closeModal()">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form
+        [formGroup]="productForm"
+        (ngSubmit)="saveProduct()"
+        class="modal-body"
+      >
+        <div class="form-group">
+          <label for="product-name" class="form-label">Nom du produit *</label>
+          <input
+            id="product-name"
+            type="text"
+            formControlName="name"
+            class="form-input"
+            placeholder="Ex: Burger Classic"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="product-description" class="form-label"
+            >Description</label
+          >
+          <textarea
+            id="product-description"
+            formControlName="description"
+            class="form-input"
+            rows="2"
+            placeholder="Description du produit..."
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-price" class="form-label">Prix (€) *</label>
+            <input
+              id="product-price"
+              type="number"
+              formControlName="price"
+              class="form-input"
+              min="0"
+              step="0.5"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="product-category" class="form-label">Catégorie *</label>
+            <select
+              id="product-category"
+              formControlName="categoryId"
+              class="form-input form-select"
+            >
+              <option value="">Sélectionner...</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-prep" class="form-label"
+              >Temps de préparation (min)</label
+            >
+            <input
+              id="product-prep"
+              type="number"
+              formControlName="preparationTime"
+              class="form-input"
+              min="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="product-allergens" class="form-label">Allergènes</label>
+            <input
+              id="product-allergens"
+              type="text"
+              formControlName="allergens"
+              class="form-input"
+              placeholder="gluten, lactose..."
+            />
+          </div>
+        </div>
+
+        <div class="form-row-checkboxes">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="available" />
+            <span>Disponible</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="isPopular" />
+            <span>Produit populaire</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeModal()"
+            [disabled]="isSubmitting()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting() || productForm.invalid"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              Enregistrement...
+            } @else {
+              {{ editingProduct() ? "Modifier" : "Ajouter" }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirm()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" (click)="cancelDelete()" (keydown.escape)="cancelDelete()">
+    <div class="confirm-modal" role="document">
+      <div class="confirm-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer ce produit ?</h3>
+      <p class="confirm-message">
+        Voulez-vous vraiment supprimer "{{ productToDelete()?.name }}" ? Cette
+        action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelDelete()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="deleteProduct()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

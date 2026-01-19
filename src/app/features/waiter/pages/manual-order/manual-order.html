@@ -1,0 +1,121 @@
+<app-waiter-layout>
+  <div class="manual-order-page">
+    <header class="page-header">
+      <h1 class="page-title">Nouvelle commande</h1>
+    </header>
+
+    <!-- Table Selection -->
+    @if (!selectedTable()) {
+      <section class="selection-section">
+        <h2 class="section-title">Sélectionner une table</h2>
+        <div class="tables-grid">
+          @for (table of tables(); track table.id) {
+            <button
+              type="button"
+              class="table-btn"
+              [class.occupied]="table.status === 'occupied'"
+              (click)="selectTable(table)"
+            >
+              <span class="table-num">{{ table.number }}</span>
+              <span class="table-status">
+                {{ table.status === "occupied" ? "Occupée" : "Libre" }}
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    } @else {
+      <!-- Product Selection -->
+      <div class="order-builder">
+        <div class="table-selected">
+          <span>Table {{ selectedTable()!.number }}</span>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            (click)="selectedTable.set(null)"
+          >
+            Changer
+          </button>
+        </div>
+
+        <div class="categories-scroll">
+          @for (category of categories(); track category.id) {
+            <button
+              type="button"
+              class="category-btn"
+              [class.active]="activeCategory() === category.id"
+              (click)="selectCategory(category.id)"
+            >
+              {{ category.name }}
+            </button>
+          }
+        </div>
+
+        <div class="products-grid">
+          @for (product of filteredProducts; track product.id) {
+            <button
+              type="button"
+              class="product-card"
+              (click)="addToCart(product)"
+            >
+              <span class="product-name">{{ product.name }}</span>
+              <span class="product-price"
+                >{{ product.price | number: "1.2-2" }} €</span
+              >
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Cart -->
+      @if (cart().length > 0) {
+        <div class="cart-section">
+          <h3 class="cart-title">Panier ({{ cartItemsCount }} articles)</h3>
+          <div class="cart-items">
+            @for (item of cart(); track item.product.id) {
+              <div class="cart-item">
+                <div class="item-info">
+                  <span class="item-qty">{{ item.quantity }}x</span>
+                  <span class="item-name">{{ item.product.name }}</span>
+                </div>
+                <div class="item-actions">
+                  <span class="item-price"
+                    >{{
+                      item.product.price * item.quantity | number: "1.2-2"
+                    }}
+                    €</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    (click)="removeFromCart(item.product.id)"
+                  >
+                    −
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="cart-total">
+            <span>Total</span>
+            <span class="total-amount"
+              >{{ cartTotal | number: "1.2-2" }} €</span
+            >
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-block"
+            [disabled]="isSubmitting()"
+            (click)="submitOrder()"
+          >
+            @if (isSubmitting()) {
+              Envoi en cours...
+            } @else {
+              Valider la commande
+            }
+          </button>
+        </div>
+      }
+    }
+  </div>
+</app-waiter-layout>

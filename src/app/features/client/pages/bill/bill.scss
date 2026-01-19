@@ -1,0 +1,134 @@
+.bill-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.page-header {
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+  }
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bill-card {
+  background: var(--color-surface);
+  border-radius: 12px;
+  border: 1px solid var(--color-border-light);
+  overflow: hidden;
+}
+
+.bill-header {
+  padding: 1.5rem;
+  text-align: center;
+  border-bottom: 1px dashed var(--color-border);
+
+  .restaurant-name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.25rem;
+  }
+
+  .restaurant-address {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .bill-date,
+  .table-info {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+}
+
+.bill-items {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+}
+
+.item-qty {
+  color: var(--color-text-muted);
+  min-width: 30px;
+}
+
+.item-name {
+  flex: 1;
+  color: var(--color-text);
+}
+
+.item-price {
+  color: var(--color-text-secondary);
+}
+
+.bill-totals {
+  padding: 1rem 1.5rem;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.375rem 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+
+  &.total-final {
+    border-top: 2px solid var(--color-border);
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+}
+
+.payment-note {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--color-text-muted);
+
+  p {
+    margin: 0;
+  }
+}

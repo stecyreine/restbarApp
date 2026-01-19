@@ -1,0 +1,139 @@
+<app-client-layout [showCart]="false">
+  <div class="cart-page">
+    <header class="page-header">
+      <a [routerLink]="['/table', tableId(), 'menu']" class="back-link">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        Retour au menu
+      </a>
+      <h1 class="page-title">Votre panier</h1>
+    </header>
+
+    @if (items().length === 0) {
+      <div class="empty-state">
+        <svg
+          class="empty-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path
+            d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+          />
+        </svg>
+        <h2>Votre panier est vide</h2>
+        <p>Ajoutez des articles depuis le menu</p>
+        <a [routerLink]="['/table', tableId(), 'menu']" class="btn btn-primary">
+          Voir le menu
+        </a>
+      </div>
+    } @else {
+      <div class="cart-items">
+        @for (item of items(); track item.product.id) {
+          <div class="cart-item" [class.has-notes]="hasNotes(item)">
+            <div class="item-main-row">
+              <div class="item-info">
+                <span class="item-name">{{ item.product.name }}</span>
+                <span class="item-price"
+                  >{{ item.product.price | number: "1.2-2" }} €</span
+                >
+              </div>
+              <div class="item-controls">
+                <button
+                  type="button"
+                  class="qty-btn"
+                  (click)="updateQuantity(item.product.id, -1)"
+                  aria-label="Diminuer la quantité"
+                >
+                  −
+                </button>
+                <span class="qty-value">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="qty-btn"
+                  (click)="updateQuantity(item.product.id, 1)"
+                  aria-label="Augmenter la quantité"
+                >
+                  +
+                </button>
+              </div>
+              <span class="item-total"
+                >{{
+                  item.product.price * item.quantity | number: "1.2-2"
+                }}
+                €</span
+              >
+            </div>
+
+            <!-- Notes toggle button -->
+            <button
+              type="button"
+              class="notes-toggle"
+              [class.active]="
+                isNotesExpanded(item.product.id) || hasNotes(item)
+              "
+              (click)="toggleNotes(item.product.id)"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M18 13V5a2 2 0 00-2-2H4a2 2 0 00-2 2v8a2 2 0 002 2h3l3 3 3-3h3a2 2 0 002-2zM5 7a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1zm1 3a1 1 0 100 2h3a1 1 0 100-2H6z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              @if (hasNotes(item)) {
+                <span class="notes-preview">{{ item.notes }}</span>
+              } @else {
+                <span>Ajouter une note</span>
+              }
+            </button>
+
+            <!-- Notes input (expanded) -->
+            @if (isNotesExpanded(item.product.id)) {
+              <div class="notes-input-wrapper">
+                <textarea
+                  class="notes-input"
+                  [ngModel]="item.notes"
+                  (ngModelChange)="updateNotes(item.product.id, $event)"
+                  placeholder="Ex: Sans oignons, bien cuit, allergies..."
+                  rows="2"
+                ></textarea>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Sous-total</span>
+          <span>{{ subtotal() | number: "1.2-2" }} €</span>
+        </div>
+        <div class="summary-row">
+          <span>TVA (10%)</span>
+          <span>{{ tax() | number: "1.2-2" }} €</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span>{{ total() | number: "1.2-2" }} €</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-block checkout-btn"
+        (click)="proceedToCheckout()"
+      >
+        Commander ({{ total() | number: "1.2-2" }} €)
+      </button>
+    }
+  </div>
+</app-client-layout>

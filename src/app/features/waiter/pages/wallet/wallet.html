@@ -1,0 +1,91 @@
+<app-waiter-layout>
+  <div class="wallet-page">
+    <header class="page-header">
+      <h1 class="page-title">Mon portefeuille</h1>
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    } @else if (walletSummary()) {
+      <div class="earnings-grid">
+        <div class="earnings-card earnings-today">
+          <span class="earnings-label">Aujourd'hui</span>
+          <span class="earnings-value"
+            >{{ walletSummary()!.todayEarnings | number: "1.2-2" }} €</span
+          >
+        </div>
+        <div class="earnings-card">
+          <span class="earnings-label">Cette semaine</span>
+          <span class="earnings-value"
+            >{{ walletSummary()!.weekEarnings | number: "1.2-2" }} €</span
+          >
+        </div>
+        <div class="earnings-card">
+          <span class="earnings-label">Ce mois</span>
+          <span class="earnings-value"
+            >{{ walletSummary()!.monthEarnings | number: "1.2-2" }} €</span
+          >
+        </div>
+      </div>
+
+      @if (walletSummary()!.pendingCollections > 0) {
+        <div class="pending-alert">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span
+            >{{ walletSummary()!.pendingCollections | number: "1.2-2" }} € en
+            attente de versement</span
+          >
+        </div>
+      }
+
+      <section class="transactions-section">
+        <h2 class="section-title">Transactions récentes</h2>
+        @if (walletSummary()!.recentTransactions.length === 0) {
+          <p class="empty-transactions">Aucune transaction récente</p>
+        } @else {
+          <div class="transactions-list">
+            @for (
+              transaction of walletSummary()!.recentTransactions;
+              track transaction.id
+            ) {
+              <div class="transaction-item">
+                <div class="transaction-icon">
+                  {{ getTransactionIcon(transaction.type) }}
+                </div>
+                <div class="transaction-info">
+                  <span class="transaction-label">{{
+                    getTransactionLabel(transaction.type)
+                  }}</span>
+                  @if (transaction.tableNumber) {
+                    <span class="transaction-table"
+                      >Table {{ transaction.tableNumber }}</span
+                    >
+                  }
+                </div>
+                <div
+                  class="transaction-amount"
+                  [class.negative]="transaction.type === 'withdrawal'"
+                >
+                  {{ transaction.type === "withdrawal" ? "-" : "+"
+                  }}{{ transaction.amount | number: "1.2-2" }} €
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="empty-state">
+        <p>Impossible de charger le portefeuille</p>
+      </div>
+    }
+  </div>
+</app-waiter-layout>

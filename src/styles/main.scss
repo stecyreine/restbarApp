@@ -1,0 +1,20 @@
+// Main SCSS entry point
+// Import order is MANDATORY - do not change
+
+// 1. Bootstrap (layout and utilities only)
+@use "bootstrap/bootstrap";
+
+// 2. Fonts (typography)
+@use "fonts/fonts";
+
+// 3. Colors (palette and CSS variables)
+@use "colors/colors";
+
+// 4. Mixins (reusable patterns)
+@use "mixins/mixins";
+
+// 5. Global (base styles)
+@use "global/global";
+
+// 6. Utilities (custom utility classes)
+@use "utilities/utilities";

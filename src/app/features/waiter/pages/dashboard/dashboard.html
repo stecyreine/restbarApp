@@ -1,0 +1,104 @@
+<app-waiter-layout>
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <h1 class="greeting">Bonjour, {{ user()?.firstName }} 👋</h1>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        (click)="refreshOrders()"
+      >
+        <svg viewBox="0 0 20 20" fill="currentColor" class="refresh-icon">
+          <path
+            fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        Actualiser
+      </button>
+    </header>
+
+    <div class="stats-row">
+      <div class="stat-item stat-pending">
+        <span class="stat-value">{{ pendingCount }}</span>
+        <span class="stat-label">En attente</span>
+      </div>
+      <div class="stat-item stat-preparing">
+        <span class="stat-value">{{ preparingCount }}</span>
+        <span class="stat-label">En préparation</span>
+      </div>
+      <div class="stat-item stat-ready">
+        <span class="stat-value">{{ readyCount }}</span>
+        <span class="stat-label">Prêtes</span>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Chargement des commandes...</p>
+      </div>
+    } @else if (ordersByStatus()) {
+      @if (readyCount > 0) {
+        <section class="orders-section">
+          <h2 class="section-title">
+            <span class="status-dot status-ready"></span>
+            Prêtes à servir
+          </h2>
+          <div class="orders-list">
+            @for (order of ordersByStatus()!.ready; track order.id) {
+              <app-order-card [order]="order" />
+            }
+          </div>
+        </section>
+      }
+
+      @if (pendingCount > 0) {
+        <section class="orders-section">
+          <h2 class="section-title">
+            <span class="status-dot status-pending"></span>
+            En attente
+          </h2>
+          <div class="orders-list">
+            @for (order of ordersByStatus()!.pending; track order.id) {
+              <app-order-card [order]="order" />
+            }
+          </div>
+        </section>
+      }
+
+      @if (preparingCount > 0) {
+        <section class="orders-section">
+          <h2 class="section-title">
+            <span class="status-dot status-preparing"></span>
+            En préparation
+          </h2>
+          <div class="orders-list">
+            @for (order of ordersByStatus()!.preparing; track order.id) {
+              <app-order-card [order]="order" />
+            }
+          </div>
+        </section>
+      }
+
+      @if (pendingCount === 0 && preparingCount === 0 && readyCount === 0) {
+        <div class="empty-state">
+          <svg
+            class="empty-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path
+              d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"
+            />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+          </svg>
+          <h2>Aucune commande active</h2>
+          <p>Les nouvelles commandes apparaîtront ici</p>
+        </div>
+      }
+    }
+  </div>
+</app-waiter-layout>

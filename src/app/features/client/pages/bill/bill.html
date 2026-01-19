@@ -1,0 +1,70 @@
+<app-client-layout [showCart]="false">
+  <div class="bill-page">
+    <header class="page-header">
+      <h1 class="page-title">Votre addition</h1>
+    </header>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    } @else if (bill()) {
+      <div class="bill-card">
+        <div class="bill-header">
+          <h2 class="restaurant-name">{{ bill()!.restaurantName }}</h2>
+          @if (bill()!.restaurantAddress) {
+            <p class="restaurant-address">{{ bill()!.restaurantAddress }}</p>
+          }
+          <p class="bill-date">
+            {{ bill()!.generatedAt | date: "dd/MM/yyyy HH:mm" }}
+          </p>
+          <p class="table-info">Table {{ bill()!.tableNumber }}</p>
+        </div>
+
+        <div class="bill-items">
+          @for (item of bill()!.items; track item.id) {
+            <div class="item-row">
+              <span class="item-qty">{{ item.quantity }}x</span>
+              <span class="item-name">{{ item.productName }}</span>
+              <span class="item-price"
+                >{{
+                  item.productPrice * item.quantity | number: "1.2-2"
+                }}
+                €</span
+              >
+            </div>
+          }
+        </div>
+
+        <div class="bill-totals">
+          <div class="total-row">
+            <span>Sous-total</span>
+            <span>{{ bill()!.subtotal | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row">
+            <span>TVA</span>
+            <span>{{ bill()!.tax | number: "1.2-2" }} €</span>
+          </div>
+          <div class="total-row total-final">
+            <span>Total</span>
+            <span>{{ bill()!.total | number: "1.2-2" }} €</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-block"
+        (click)="requestPayment()"
+      >
+        Demander à payer
+      </button>
+
+      <p class="payment-note">Un serveur viendra prendre votre paiement</p>
+    } @else {
+      <div class="empty-state">
+        <p>Aucune addition disponible</p>
+      </div>
+    }
+  </div>
+</app-client-layout>

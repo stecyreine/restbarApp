@@ -1,0 +1,6 @@
+<div class="loader" [class]="'loader--' + size()">
+  <div class="spinner" aria-hidden="true"></div>
+  @if (message()) {
+    <p class="loader-message">{{ message() }}</p>
+  }
+</div>

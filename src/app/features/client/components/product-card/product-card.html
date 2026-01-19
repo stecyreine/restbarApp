@@ -1,0 +1,33 @@
+<div class="product-card">
+  <div class="product-info">
+    <h3 class="product-name">{{ product().name }}</h3>
+    <p class="product-description">{{ product().description }}</p>
+    @if (product().allergens && product().allergens!.length > 0) {
+      <div class="product-allergens">
+        @for (allergen of product().allergens; track allergen) {
+          <span class="allergen-tag">{{ allergen }}</span>
+        }
+      </div>
+    }
+    <span class="product-price">{{ product().price | number: "1.2-2" }} €</span>
+  </div>
+
+  <div class="product-actions">
+    <button
+      type="button"
+      class="add-btn"
+      [class.has-quantity]="cartQuantity() > 0"
+      (click)="onAddClick()"
+      aria-label="Ajouter au panier"
+    >
+      @if (cartQuantity() > 0) {
+        <span class="quantity">{{ cartQuantity() }}</span>
+      }
+      <svg viewBox="0 0 20 20" fill="currentColor">
+        <path
+          d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+        />
+      </svg>
+    </button>
+  </div>
+</div>

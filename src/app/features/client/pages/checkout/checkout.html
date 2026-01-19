@@ -1,0 +1,82 @@
+<app-client-layout [showCart]="false">
+  <div class="checkout-page">
+    @if (orderPlaced()) {
+      <div class="success-state">
+        <div class="success-icon">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </div>
+        <h1>Commande envoyée !</h1>
+        <p>
+          Votre commande a été transmise à la cuisine. Nous vous servons dans
+          quelques instants.
+        </p>
+        <button type="button" class="btn btn-primary" (click)="backToMenu()">
+          Commander autre chose
+        </button>
+      </div>
+    } @else {
+      <header class="page-header">
+        <a [routerLink]="['/table', tableId(), 'cart']" class="back-link">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Retour au panier
+        </a>
+        <h1 class="page-title">Confirmer la commande</h1>
+      </header>
+
+      <div class="order-summary">
+        <h2 class="section-title">Récapitulatif</h2>
+        <div class="items-list">
+          @for (item of items(); track item.product.id) {
+            <div class="item-row">
+              <span class="item-qty">{{ item.quantity }}x</span>
+              <span class="item-name">{{ item.product.name }}</span>
+              <span class="item-price"
+                >{{
+                  item.product.price * item.quantity | number: "1.2-2"
+                }}
+                €</span
+              >
+            </div>
+          }
+        </div>
+        <div class="total-row">
+          <span>Total à payer</span>
+          <span class="total-amount">{{ total() | number: "1.2-2" }} €</span>
+        </div>
+      </div>
+
+      <div class="payment-info">
+        <p>
+          Le paiement s'effectuera à la fin de votre repas, directement avec le
+          serveur.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-block confirm-btn"
+        [disabled]="isSubmitting()"
+        (click)="placeOrder()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner"></span>
+          <span>Envoi en cours...</span>
+        } @else {
+          <span>Confirmer la commande</span>
+        }
+      </button>
+    }
+  </div>
+</app-client-layout>

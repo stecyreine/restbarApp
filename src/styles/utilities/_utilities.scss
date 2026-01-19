@@ -1,0 +1,262 @@
+// Utility classes - Custom utilities complementing Bootstrap
+
+// Text utilities
+.text-primary {
+  color: var(--color-primary) !important;
+}
+.text-secondary {
+  color: var(--color-text-secondary) !important;
+}
+.text-muted {
+  color: var(--color-text-muted) !important;
+}
+.text-success {
+  color: var(--color-success) !important;
+}
+.text-danger {
+  color: var(--color-danger) !important;
+}
+.text-warning {
+  color: var(--color-warning) !important;
+}
+
+// Background utilities
+.bg-primary {
+  background-color: var(--color-primary) !important;
+}
+.bg-surface {
+  background-color: var(--color-surface) !important;
+}
+.bg-background {
+  background-color: var(--color-background) !important;
+}
+.bg-background-alt {
+  background-color: var(--color-background-alt) !important;
+}
+.bg-success-light {
+  background-color: var(--color-success-light) !important;
+}
+.bg-danger-light {
+  background-color: var(--color-danger-light) !important;
+}
+.bg-warning-light {
+  background-color: var(--color-warning-light) !important;
+}
+
+// Font utilities
+.font-display {
+  font-family: var(--font-display) !important;
+}
+.font-primary {
+  font-family: var(--font-primary) !important;
+}
+
+// Font size utilities
+.text-xs {
+  font-size: var(--text-xs) !important;
+}
+.text-sm {
+  font-size: var(--text-sm) !important;
+}
+.text-base {
+  font-size: var(--text-base) !important;
+}
+.text-md {
+  font-size: var(--text-md) !important;
+}
+.text-lg {
+  font-size: var(--text-lg) !important;
+}
+.text-xl {
+  font-size: var(--text-xl) !important;
+}
+.text-2xl {
+  font-size: var(--text-2xl) !important;
+}
+.text-3xl {
+  font-size: var(--text-3xl) !important;
+}
+
+// Font weight utilities
+.font-regular {
+  font-weight: 400 !important;
+}
+.font-medium {
+  font-weight: 500 !important;
+}
+.font-semibold {
+  font-weight: 600 !important;
+}
+.font-bold {
+  font-weight: 700 !important;
+}
+
+// Border utilities
+.border-light {
+  border-color: var(--color-border-light) !important;
+}
+.border-primary {
+  border-color: var(--color-primary) !important;
+}
+
+// Shadow utilities
+.shadow-sm {
+  box-shadow: var(--shadow-sm) !important;
+}
+.shadow-md {
+  box-shadow: var(--shadow-md) !important;
+}
+.shadow-lg {
+  box-shadow: var(--shadow-lg) !important;
+}
+.shadow-xl {
+  box-shadow: var(--shadow-xl) !important;
+}
+.shadow-none {
+  box-shadow: none !important;
+}
+
+// Rounded utilities
+.rounded-sm {
+  border-radius: 4px !important;
+}
+.rounded-md {
+  border-radius: 8px !important;
+}
+.rounded-lg {
+  border-radius: 12px !important;
+}
+.rounded-xl {
+  border-radius: 16px !important;
+}
+.rounded-full {
+  border-radius: 9999px !important;
+}
+
+// Cursor utilities
+.cursor-pointer {
+  cursor: pointer !important;
+}
+.cursor-default {
+  cursor: default !important;
+}
+.cursor-not-allowed {
+  cursor: not-allowed !important;
+}
+
+// Transition utilities
+.transition-fast {
+  transition: all 0.15s ease !important;
+}
+.transition-normal {
+  transition: all 0.2s ease !important;
+}
+.transition-slow {
+  transition: all 0.3s ease !important;
+}
+
+// Interactive states
+.hover-lift {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.hover-scale {
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+// Status badge utilities
+.badge-pending {
+  background-color: var(--color-warning-light);
+  color: var(--color-warning-dark);
+}
+
+.badge-preparing {
+  background-color: var(--color-info-light);
+  color: var(--color-info-dark);
+}
+
+.badge-ready {
+  background-color: var(--color-success-light);
+  color: var(--color-success-dark);
+}
+
+.badge-served {
+  background-color: var(--color-background-alt);
+  color: var(--color-text-secondary);
+}
+
+.badge-cancelled {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger-dark);
+}
+
+// Accessibility utilities
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Mobile-first layout helpers
+.mobile-padding {
+  padding-left: 1rem;
+  padding-right: 1rem;
+
+  @media (min-width: 768px) {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+// Truncation
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

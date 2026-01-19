@@ -1,0 +1,86 @@
+<app-stock-layout>
+  <div class="orders-page">
+    <header class="page-header">
+      <h1 class="page-title">Commandes</h1>
+    </header>
+
+    <div class="filters">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="activeFilter() === 'pending'"
+        (click)="setFilter('pending')"
+      >
+        En attente
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="activeFilter() === 'preparing'"
+        (click)="setFilter('preparing')"
+      >
+        En préparation
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="activeFilter() === 'ready'"
+        (click)="setFilter('ready')"
+      >
+        Prêts
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    } @else if (filteredOrders.length === 0) {
+      <div class="empty-state">
+        <p>Aucune commande</p>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of filteredOrders; track order.orderItemId) {
+          <div class="order-card">
+            <div class="order-main">
+              <span class="order-qty">{{ order.quantity }}x</span>
+              <div class="order-info">
+                <span class="order-product">{{ order.productName }}</span>
+                <span class="order-table">Table {{ order.tableNumber }}</span>
+                @if (order.notes) {
+                  <span class="order-notes">{{ order.notes }}</span>
+                }
+              </div>
+            </div>
+            <div class="order-actions">
+              @switch (order.status) {
+                @case ("pending") {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="markAsPreparing(order.orderItemId)"
+                  >
+                    Préparer
+                  </button>
+                }
+                @case ("preparing") {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="markAsReady(order.orderItemId)"
+                  >
+                    Prêt
+                  </button>
+                }
+                @case ("ready") {
+                  <span class="status-ready">En attente de service</span>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-stock-layout>
